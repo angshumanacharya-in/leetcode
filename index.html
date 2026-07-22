@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabspace - LeetCode Solutions</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            orange: '#ff6D00',
+                            green: '#22c55e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .font-calisto {
+            font-family: 'Calisto MT', 'Bookman Old Style', Georgia, serif;
+        }
+        /* Custom card hover glow matching Tabspace theme */
+        .solution-card-glow:hover {
+            box-shadow: 0 0 16px -2px rgba(255, 109, 0, 0.4);
+            border-color: #ff6D00;
+            background-color: #0c0a09;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-calisto antialiased min-h-screen selection:bg-brand-orange selection:text-black flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-black border-b border-zinc-900 px-6 py-4 transition-all">
+        <div class="w-full flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 select-none">
+                <a href="../" class="flex items-center shrink-0 py-1">
+                    <img src="../logo.png" alt="Tabspace Logo" class="h-16 md:h-20 w-auto object-contain block" />
+                </a>
+                <span class="text-zinc-500 text-lg md:text-2xl font-light">/ LeetCode Directory</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="w-full max-w-6xl mx-auto px-6 py-12 space-y-8 flex-grow">
+
+        <!-- Title & Intro Section -->
+        <div class="max-w-3xl mx-auto text-center space-y-4 border-b border-zinc-900 pb-8">
+            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                LeetCode <span class="text-[#ff6D00]">Directory</span>
+            </h1>
+            <p class="text-zinc-400 text-sm md:text-base leading-relaxed">
+                An index of algorithmic solutions categorized by difficulty and core computer science topics. Filter by problem ID, title, or topic to inspect implementations.
+            </p>
+        </div>
+
+        <!-- Search Controls -->
+        <div class="max-w-xl mx-auto space-y-2">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Search by ID, title, or topic (e.g. Backtracking, 25, Binary Search)..." 
+                onkeyup="handleSearch()"
+                class="w-full px-4 py-3 bg-zinc-900/60 border border-zinc-800 rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-brand-orange transition-all font-sans"
+            >
+            <div id="statsText" class="text-right text-xs text-zinc-500 font-sans">Loading solutions...</div>
+        </div>
+
+        <!-- Problem Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="problemGrid"></div>
+
+        <!-- Load More Button -->
+        <div class="text-center pt-4">
+            <button 
+                id="loadMoreBtn" 
+                onclick="loadNextBatch()" 
+                class="hidden px-6 py-3 bg-zinc-900 border border-zinc-800 text-zinc-300 font-bold rounded-xl hover:border-brand-orange hover:text-brand-orange transition-all duration-200 font-sans"
+            >
+                Load More Solutions
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-zinc-900 text-center mt-12">
+        <p class="text-xs tracking-wider text-zinc-500">
+            Presented by <span class="font-bold text-[#ff6D00]">Tabspace</span> Presentations &copy; 2026. All rights reserved.
+        </p>
+    </footer>
+
+    <!-- Core Scripting -->
+    <script>
+        // Array for Problems #1–100 matching your exact table input
+        const part1Problems = [
+            { id: 1, title: "Two Sum", diff: "Easy", topics: "Array, Hash Table" },
+            { id: 2, title: "Add Two Numbers", diff: "Medium", topics: "Linked List, Math, Recursion" },
+            { id: 3, title: "Longest Substring Without Repeating Characters", diff: "Medium", topics: "Hash Table, String, Sliding Window" },
+            { id: 4, title: "Median of Two Sorted Arrays", diff: "Hard", topics: "Array, Binary Search, Divide & Conquer" },
+            { id: 5, title: "Longest Palindromic Substring", diff: "Medium", topics: "String, Dynamic Programming" },
+            { id: 6, title: "ZigZag Conversion", diff: "Medium", topics: "String" },
+            { id: 7, title: "Reverse Integer", diff: "Medium", topics: "Math" },
+            { id: 8, title: "String to Integer (atoi)", diff: "Medium", topics: "String" },
+            { id: 9, title: "Palindrome Number", diff: "Easy", topics: "Math" },
+            { id: 10, title: "Regular Expression Matching", diff: "Hard", topics: "String, Dynamic Programming, Recursion" },
+            { id: 11, title: "Container With Most Water", diff: "Medium", topics: "Array, Two Pointers, Greedy" },
+            { id: 12, title: "Integer to Roman", diff: "Medium", topics: "Hash Table, Math, String" },
+            { id: 13, title: "Roman to Integer", diff: "Easy", topics: "Hash Table, Math, String" },
+            { id: 14, title: "Longest Common Prefix", diff: "Easy", topics: "String, Trie" },
+            { id: 15, title: "3Sum", diff: "Medium", topics: "Array, Two Pointers, Sorting" },
+            { id: 16, title: "3Sum Closest", diff: "Medium", topics: "Array, Two Pointers, Sorting" },
+            { id: 17, title: "Letter Combinations of a Phone Number", diff: "Medium", topics: "Hash Table, String, Backtracking" },
+            { id: 18, title: "4Sum", diff: "Medium", topics: "Array, Two Pointers, Sorting" },
+            { id: 19, title: "Remove Nth Node From End of List", diff: "Medium", topics: "Linked List, Two Pointers" },
+            { id: 20, title: "Valid Parentheses", diff: "Easy", topics: "String, Stack" },
+            { id: 21, title: "Merge Two Sorted Lists", diff: "Easy", topics: "Linked List, Recursion" },
+            { id: 22, title: "Generate Parentheses", diff: "Medium", topics: "String, Backtracking" },
+            { id: 23, title: "Merge k Sorted Lists", diff: "Hard", topics: "Linked List, Heap, Divide & Conquer" },
+            { id: 24, title: "Swap Nodes in Pairs", diff: "Medium", topics: "Linked List" },
+            { id: 25, title: "Reverse Nodes in k-Group", diff: "Hard", topics: "Linked List" },
+            { id: 26, title: "Remove Duplicates from Sorted Array", diff: "Easy", topics: "Array, Two Pointers" },
+            { id: 27, title: "Remove Element", diff: "Easy", topics: "Array, Two Pointers" },
+            { id: 28, title: "Find the Index of the First Occurrence in a String", diff: "Easy", topics: "String, Two Pointers" },
+            { id: 29, title: "Divide Two Integers", diff: "Medium", topics: "Math, Bit Manipulation" },
+            { id: 30, title: "Substring with Concatenation of All Words", diff: "Hard", topics: "Hash Table, String, Sliding Window" },
+            { id: 31, title: "Next Permutation", diff: "Medium", topics: "Array, Two Pointers" },
+            { id: 32, title: "Longest Valid Parentheses", diff: "Hard", topics: "String, Stack, Dynamic Programming" },
+            { id: 33, title: "Search in Rotated Sorted Array", diff: "Medium", topics: "Array, Binary Search" },
+            { id: 34, title: "Find First and Last Position of Element in Sorted Array", diff: "Medium", topics: "Array, Binary Search" },
+            { id: 35, title: "Search Insert Position", diff: "Easy", topics: "Array, Binary Search" },
+            { id: 36, title: "Valid Sudoku", diff: "Medium", topics: "Array, Hash Table" },
+            { id: 37, title: "Sudoku Solver", diff: "Hard", topics: "Backtracking" },
+            { id: 38, title: "Count and Say", diff: "Medium", topics: "String" },
+            { id: 39, title: "Combination Sum", diff: "Medium", topics: "Array, Backtracking" },
+            { id: 40, title: "Combination Sum II", diff: "Medium", topics: "Array, Backtracking" },
+            { id: 41, title: "First Missing Positive", diff: "Hard", topics: "Array, Hashing" },
+            { id: 42, title: "Trapping Rain Water", diff: "Hard", topics: "Array, Two Pointers, Stack" },
+            { id: 43, title: "Multiply Strings", diff: "Medium", topics: "Math, String" },
+            { id: 44, title: "Wildcard Matching", diff: "Hard", topics: "String, Dynamic Programming" },
+            { id: 45, title: "Jump Game II", diff: "Medium", topics: "Array, Greedy" },
+            { id: 46, title: "Permutations", diff: "Medium", topics: "Array, Backtracking" },
+            { id: 47, title: "Permutations II", diff: "Medium", topics: "Array, Backtracking" },
+            { id: 48, title: "Rotate Image", diff: "Medium", topics: "Array, Matrix" },
+            { id: 49, title: "Group Anagrams", diff: "Medium", topics: "Hash Table, String, Sorting" },
+            { id: 50, title: "Pow(x, n)", diff: "Medium", topics: "Math, Recursion" },
+            { id: 51, title: "N-Queens", diff: "Hard", topics: "Backtracking" },
+            { id: 52, title: "N-Queens II", diff: "Hard", topics: "Backtracking" },
+            { id: 53, title: "Maximum Subarray", diff: "Medium", topics: "Array, Dynamic Programming" },
+            { id: 54, title: "Spiral Matrix", diff: "Medium", topics: "Array, Matrix" },
+            { id: 55, title: "Jump Game", diff: "Medium", topics: "Array, Greedy" },
+            { id: 56, title: "Merge Intervals", diff: "Medium", topics: "Array, Sorting" },
+            { id: 57, title: "Insert Interval", diff: "Medium", topics: "Array" },
+            { id: 58, title: "Length of Last Word", diff: "Easy", topics: "String" },
+            { id: 59, title: "Spiral Matrix II", diff: "Medium", topics: "Array, Matrix" },
+            { id: 60, title: "Permutation Sequence", diff: "Hard", topics: "Math, Recursion" },
+            { id: 61, title: "Rotate List", diff: "Medium", topics: "Linked List, Two Pointers" },
+            { id: 62, title: "Unique Paths", diff: "Medium", topics: "Dynamic Programming, Math" },
+            { id: 63, title: "Unique Paths II", diff: "Medium", topics: "Dynamic Programming" },
+            { id: 64, title: "Minimum Path Sum", diff: "Medium", topics: "Dynamic Programming" },
+            { id: 65, title: "Valid Number", diff: "Hard", topics: "String" },
+            { id: 66, title: "Plus One", diff: "Easy", topics: "Array, Math" },
+            { id: 67, title: "Add Binary", diff: "Easy", topics: "Math, String" },
+            { id: 68, title: "Text Justification", diff: "Hard", topics: "String, Simulation" },
+            { id: 69, title: "Sqrt(x)", diff: "Easy", topics: "Math, Binary Search" },
+            { id: 70, title: "Climbing Stairs", diff: "Easy", topics: "Dynamic Programming" },
+            { id: 71, title: "Simplify Path", diff: "Medium", topics: "String, Stack" },
+            { id: 72, title: "Edit Distance", diff: "Hard", topics: "Dynamic Programming" },
+            { id: 73, title: "Set Matrix Zeroes", diff: "Medium", topics: "Array, Matrix" },
+            { id: 74, title: "Search a 2D Matrix", diff: "Medium", topics: "Array, Binary Search" },
+            { id: 75, title: "Sort Colors", diff: "Medium", topics: "Array, Two Pointers" },
+            { id: 76, title: "Minimum Window Substring", diff: "Hard", topics: "String, Sliding Window" },
+            { id: 77, title: "Combinations", diff: "Medium", topics: "Backtracking" },
+            { id: 78, title: "Subsets", diff: "Medium", topics: "Backtracking, Bit Manipulation" },
+            { id: 79, title: "Word Search", diff: "Medium", topics: "Backtracking" },
+            { id: 80, title: "Remove Duplicates from Sorted Array II", diff: "Medium", topics: "Array, Two Pointers" },
+            { id: 81, title: "Search in Rotated Sorted Array II", diff: "Medium", topics: "Array, Binary Search" },
+            { id: 82, title: "Remove Duplicates from Sorted List II", diff: "Medium", topics: "Linked List" },
+            { id: 83, title: "Remove Duplicates from Sorted List", diff: "Easy", topics: "Linked List" },
+            { id: 84, title: "Largest Rectangle in Histogram", diff: "Hard", topics: "Stack, Monotonic Stack" },
+            { id: 85, title: "Maximal Rectangle", diff: "Hard", topics: "Matrix, Dynamic Programming, Stack" },
+            { id: 86, title: "Partition List", diff: "Medium", topics: "Linked List" },
+            { id: 87, title: "Scramble String", diff: "Hard", topics: "String, Dynamic Programming" },
+            { id: 88, title: "Merge Sorted Array", diff: "Easy", topics: "Array, Two Pointers" },
+            { id: 89, title: "Gray Code", diff: "Medium", topics: "Bit Manipulation" },
+            { id: 90, title: "Subsets II", diff: "Medium", topics: "Backtracking" },
+            { id: 91, title: "Decode Ways", diff: "Medium", topics: "Dynamic Programming" },
+            { id: 92, title: "Reverse Linked List II", diff: "Medium", topics: "Linked List" },
+            { id: 93, title: "Restore IP Addresses", diff: "Medium", topics: "String, Backtracking" },
+            { id: 94, title: "Binary Tree Inorder Traversal", diff: "Easy", topics: "Tree, DFS, Stack" },
+            { id: 95, title: "Unique Binary Search Trees II", diff: "Medium", topics: "Tree, Dynamic Programming" },
+            { id: 96, title: "Unique Binary Search Trees", diff: "Medium", topics: "Dynamic Programming, Math" },
+            { id: 97, title: "Interleaving String", diff: "Medium", topics: "Dynamic Programming, String" },
+            { id: 98, title: "Validate Binary Search Tree", diff: "Medium", topics: "Tree, DFS" },
+            { id: 99, title: "Recover Binary Search Tree", diff: "Medium", topics: "Tree, DFS" },
+            { id: 100, title: "Same Tree", diff: "Easy", topics: "Tree, DFS, BFS" }
+        ];
+
+        // Helper function to create URL-safe slugs
+        function createSlug(title) {
+            return title
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .trim()
+                .replace(/\s+/g, '-');
+        }
+
+        // Generator for 4,000 total elements
+        const rawProblems = Array.from({ length: 4000 }, (_, index) => {
+            if (index < part1Problems.length) {
+                const p = part1Problems[index];
+                return { ...p, slug: createSlug(p.title) };
+            }
+            const id = index + 1;
+            const title = `Problem Title ${id}`;
+            return {
+                id: id,
+                title: title,
+                slug: createSlug(title),
+                diff: id % 5 === 0 ? "Hard" : (id % 2 === 0 ? "Medium" : "Easy"),
+                topics: "Algorithm"
+            };
+        });
+
+        let filteredProblems = [...rawProblems];
+        let currentIndex = 0;
+        const BATCH_SIZE = 150; // Loads 150 problems per batch
+
+        function getDiffBadgeClass(diff) {
+            if (diff === 'Easy') return 'text-brand-green bg-green-500/10 border-green-500/20';
+            if (diff === 'Medium') return 'text-yellow-500 bg-yellow-500/10 border-yellow-500/20';
+            return 'text-red-500 bg-red-500/10 border-red-500/20';
+        }
+
+        function renderNextBatch(reset = false) {
+            const grid = document.getElementById('problemGrid');
+            const btn = document.getElementById('loadMoreBtn');
+            const stats = document.getElementById('statsText');
+
+            if (reset) {
+                grid.innerHTML = '';
+                currentIndex = 0;
+            }
+
+            const nextBatch = filteredProblems.slice(currentIndex, currentIndex + BATCH_SIZE);
+            
+            const html = nextBatch.map(p => `
+                <a href="./solutions/${p.slug}/" class="solution-card-glow flex flex-col justify-between gap-3 bg-zinc-900/40 border border-zinc-800/80 p-4 rounded-xl transition-all duration-200 text-zinc-300 w-full text-left group">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-sm md:text-base font-semibold line-clamp-2">
+                            <span class="text-zinc-300">${p.id}. </span><span class="group-hover:text-brand-green transition-colors">${p.title}</span>
+                        </span>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md border shrink-0 font-sans ${getDiffBadgeClass(p.diff)}">
+                            ${p.diff}
+                        </span>
+                    </div>
+                    <div class="text-xs text-zinc-500 font-sans border-t border-zinc-900 pt-2 truncate">
+                        <span class="text-zinc-600 font-medium">Topics:</span> ${p.topics}
+                    </div>
+                </a>
+            `).join('');
+
+            grid.insertAdjacentHTML('beforeend', html);
+            currentIndex += BATCH_SIZE;
+
+            stats.innerText = `Showing ${Math.min(currentIndex, filteredProblems.length)} of ${filteredProblems.length} solutions`;
+            btn.style.display = currentIndex >= filteredProblems.length ? 'none' : 'inline-block';
+        }
+
+        function loadNextBatch() {
+            renderNextBatch(false);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            filteredProblems = rawProblems.filter(p => {
+                const fullText = `${p.id}. ${p.title} ${p.topics}`.toLowerCase();
+                return fullText.includes(query);
+            });
+
+            renderNextBatch(true);
+        }
+
+        // Render initial view
+        renderNextBatch(true);
+    </script>
+</body>
+</html>
